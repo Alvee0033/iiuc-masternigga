@@ -4,7 +4,7 @@ const FormData = require('form-data');
 const axios = require('axios');
 
 // Remove.bg API Key
-const REMOVE_BG_API_KEY = process.env.REMOVE_BG_API_KEY || '2PCE6gdrfDaAbidZM23xFUUN';
+const REMOVE_BG_API_KEY = process.env.REMOVE_BG_API_KEY;
 
 /**
  * Generate professional headshot by removing background using remove.bg API
