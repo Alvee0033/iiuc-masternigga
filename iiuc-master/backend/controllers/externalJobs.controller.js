@@ -1,8 +1,8 @@
 const axios = require('axios');
 
 // SerpAPI configuration
-// Use provided API key or environment variable. The key was provided by the user.
-const SERPAPI_KEY = process.env.SERPAPI_KEY || 'dcc337c4fbf9488dc94059f96904d8c442282726b204117cd23998016d976f55';
+// Use provided API key or environment variable.
+const SERPAPI_KEY = process.env.SERPAPI_KEY;
 const SERPAPI_BASE_URL = 'https://serpapi.com/search.json';
 
 /**

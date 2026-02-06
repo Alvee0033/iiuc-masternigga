@@ -14,7 +14,7 @@ const OUTPUT_SAMPLE_RATE = 24000;
 const SCRIPT_PROCESSOR_BUFFER_SIZE = 4096;
 const FRAME_RATE = 2;
 const JPEG_QUALITY = 0.7;
-const API_KEY = 'AIzaSyCGYNwiZz-LZSURDdQZhmLVFTRI6cjtqm8';
+const API_KEY = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
 // Gemini Function Declaration for emotion analysis
 const reportEmotionFunctionDeclaration: FunctionDeclaration = {

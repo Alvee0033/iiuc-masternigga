@@ -115,7 +115,7 @@ const getRecruiterProfile = async (req, res) => {
 
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('*')
+      .select('full_name, profile_picture_url, role')
       .eq('id', userId)
       .eq('role', 'recruiter')
       .single();
@@ -273,7 +273,7 @@ const getCandidateProfile = async (req, res) => {
     // Get base profile
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('*')
+      .select('full_name, profile_picture_url, role')
       .eq('id', userId)
       .eq('role', 'candidate')
       .single();
@@ -1890,7 +1890,7 @@ const uploadAndParseResume = async (req, res) => {
 
     // Use Gemini API to extract profile information
     const axios = require('axios');
-    const GEMINI_API_KEY = 'AIzaSyAjSBdJTSHrF3zqPYMmuMDCOt4sF4N7gnk';
+    const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
     
     const prompt = `Extract structured information from this CV/resume and return ONLY a valid JSON object (no markdown, no code blocks, no extra text). The JSON should have this exact structure:
 
@@ -2124,11 +2124,26 @@ Return ONLY the JSON object, nothing else.`;
 const downloadResume = async (req, res) => {
   try {
     const { candidateId } = req.params;
+    const requestingUserId = req.user.id;
 
-    // Get candidate profile with resume
+    // Get requesting user's role
+    const { data: requestingUser, error: roleError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', requestingUserId)
+      .single();
+
+    if (roleError || !requestingUser) {
+      return res.status(401).json({
+        error: 'Unauthorized',
+        message: 'User profile not found'
+      });
+    }
+
+    // Get candidate profile with resume and user_id for ownership check
     const { data: candidateProfile, error } = await supabase
       .from('candidate_profiles')
-      .select('resume_file, resume_filename, resume_filetype')
+      .select('user_id, resume_file, resume_filename, resume_filetype')
       .eq('id', candidateId)
       .single();
 
@@ -2136,6 +2151,14 @@ const downloadResume = async (req, res) => {
       return res.status(404).json({
         error: 'Not Found',
         message: 'Resume not found'
+      });
+    }
+
+    // Authorization check: Only owner or recruiter can download
+    if (candidateProfile.user_id !== requestingUserId && requestingUser.role !== 'recruiter') {
+      return res.status(403).json({
+        error: 'Forbidden',
+        message: 'You do not have permission to download this resume'
       });
     }
 
